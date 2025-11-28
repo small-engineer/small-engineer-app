@@ -1,0 +1,184 @@
+basePath: /api
+definitions:
+  http.authUser:
+    properties:
+      email:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  http.loginReq:
+    properties:
+      login:
+        type: string
+      password:
+        type: string
+    type: object
+  http.loginRes:
+    properties:
+      token:
+        type: string
+      user:
+        $ref: '#/definitions/http.authUser'
+    type: object
+  http.signupCompleteReq:
+    properties:
+      password:
+        type: string
+      token:
+        type: string
+      username:
+        type: string
+    type: object
+  http.signupCompleteRes:
+    properties:
+      token:
+        type: string
+      user:
+        $ref: '#/definitions/http.authUser'
+    type: object
+  http.signupRequestReq:
+    properties:
+      email:
+        type: string
+    type: object
+  http.signupRequestRes:
+    properties:
+      message:
+        type: string
+    type: object
+info:
+  contact: {}
+  description: 開発中
+  title: 認証 API
+  version: "1.0"
+paths:
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: ユーザー名またはメールアドレスとパスワードを指定してログインし、JWT を発行します。
+      parameters:
+      - description: ログインリクエスト
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.loginReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: ログイン成功および JWT 発行
+          schema:
+            $ref: '#/definitions/http.loginRes'
+        "400":
+          description: リクエスト不正（JSON 形式エラーなど）
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: 認証失敗（ログイン情報が誤っている場合）
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: サーバ内部エラー
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: ログイン
+      tags:
+      - auth
+  /auth/signup/complete:
+    post:
+      consumes:
+      - application/json
+      description: 確認メールに含まれるトークンと、ユーザー名・パスワードを指定してユーザー登録を完了します。
+      parameters:
+      - description: サインアップ完了リクエスト
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.signupCompleteReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: サインアップ完了および JWT 発行に成功
+          schema:
+            $ref: '#/definitions/http.signupCompleteRes'
+        "400":
+          description: トークン無効・期限切れなどの入力エラー
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: 既に使用されているユーザー名
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: サーバ内部エラー
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: サインアップ完了
+      tags:
+      - auth
+  /auth/signup/request:
+    post:
+      consumes:
+      - application/json
+      description: 指定されたメールアドレス宛に、ユーザー登録用の確認メールを送信します。
+      parameters:
+      - description: サインアップ確認メール送信リクエスト
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/http.signupRequestReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 確認メール送信に成功
+          schema:
+            $ref: '#/definitions/http.signupRequestRes'
+        "400":
+          description: リクエスト不正（JSON 形式エラーなど）
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: 既に有効なユーザーとして登録済みのメールアドレス
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: サーバ内部エラー
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: サインアップ用確認メール送信
+      tags:
+      - auth
+schemes:
+- http
+- https
+swagger: "2.0"
+tags:
+- description: サインアップ・ログインなど認証系エンドポイント
+  name: auth
