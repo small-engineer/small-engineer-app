@@ -116,7 +116,7 @@ func main() {
 	r := gin.Default()
 
 	c := cors.Config{
-		AllowOrigins:     []string{"http://localhost:5173"},
+		AllowOrigins:     []string{"http://localhost:5173", "https://small-engineer.net"},
 		AllowMethods:     []string{"POST", "OPTIONS"},
 		AllowHeaders:     []string{"Origin", "Content-Type", "Accept", "Authorization"},
 		ExposeHeaders:    []string{},
